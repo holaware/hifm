@@ -1,7 +1,7 @@
 # Dinghy: build the packages on GitHub, run the host tests, and on a tag vX.Y publish the release with a build
 # attestation (actions/attest-build-provenance): the Firmware Hub shows "Built from source" for exactly these files.
-# The JieLi toolchain comes from pkgman.jieliapp.com (tools/get_toolchain.sh), the AC79 SDK from gitee.com, as in
-# sloopDX's and OberVave's workflows. Run by hand (workflow_dispatch) for a test build without a release.
+# Provision the pinned JieLi toolchain and AC79 SDK with the same scripts as the Docker build.
+# Run by hand (workflow_dispatch) for a test build without a release.
 name: release
 
 on:
@@ -26,18 +26,11 @@ jobs:
       - name: Python packages
         run: python3 -m pip install Pillow
 
-      - name: JieLi toolchain (pkgman.jieliapp.com)
+      - name: Pinned JieLi toolchain
         run: sh tools/get_toolchain.sh
 
-      - name: JieLi AC79 SDK (three files of it are placed in the package)
-        run: |
-          for i in 1 2 3; do                     # (gitee.com drops a clone now and then: try again)
-            git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
-                https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK && break
-            rm -rf ~/fw-AC79_AIoT_SDK
-            sleep 20
-          done
-          test -d ~/fw-AC79_AIoT_SDK
+      - name: Pinned JieLi AC79 SDK
+        run: sh tools/get_ac79_sdk.sh
 
       - name: Build (the SMK-37 first, the FM-1 last, as the tests expect)
         run: |

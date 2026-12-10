@@ -47,6 +47,14 @@ CFLAGS = ["-Os", "-ffunction-sections", "-fno-builtin", "-Wall", "-Wno-unused-fu
                                     # build, usb.c inside) the FM-1's USB-MIDI IN babbled on the device (OberVave, 2026-10-13)
 LINE = re.compile(r"^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*\t(.*)$")
 
+# Executables used from jieli-linux-toolchains-20260730.1 (tools/get_toolchain.sh).
+TOOLCHAIN_SHA256 = {
+    "pi32v2/bin/clang": "c45189ee624de0430deb0db02e6dce171fb5538e7fe323e3964dc8ac6236240f",
+    "pi32v2/bin/ld": "fd61aff15616bb6f6b58fd2e9ede7af741c7bf05facb3e0cb3d3c9817c268fd9",
+    "common/bin/objcopy": "295151226e28891115c97262e6460a06fe67fc0753858e0df3234eb000ea6e66",
+    "common/bin/objdump": "f7e449e2c8001d5ed4493a45d1f5f304c8910418e4074acdc8715079ef64e08a",
+}
+
 # SDK files of AC79NN_SDK_V1.2.1_2023-12-13 (the tested version)
 SDK_SHA256 = {
     "uboot.boot": "4e3b4c220dc96641cb5a723f41e68ce41d5261ae9434bb33fbd7f2c59976ded4",
@@ -71,6 +79,31 @@ def toolchain():
         raise SystemExit("JIELI_TOOLCHAIN must point at the JieLi Linux toolchain "
                          "(the directory with pi32v2/ and common/; see tools/get_toolchain.sh)")
     return Path(tc).resolve()
+
+
+def load_pinned_sdk():
+    sdk_files = {}
+    for rel, expected in SDK_SHA256.items():
+        data = fm1pkg_make.sdk_file(rel)
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise SystemExit(f"build: SDK {rel} SHA-256 mismatch (expected {expected}). "
+                             "Run sh tools/get_ac79_sdk.sh or supply the pinned files via AC79_SDK or --sdk.")
+        sdk_files[rel] = data
+    return sdk_files
+
+
+def check_toolchain():
+    root = toolchain()
+    for rel, expected in TOOLCHAIN_SHA256.items():
+        path = root / rel
+        try:
+            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise SystemExit(f"build: cannot read toolchain file {path}: {exc.strerror}. "
+                             "Run sh tools/get_toolchain.sh.")
+        if actual != expected:
+            raise SystemExit(f"build: toolchain file {path} SHA-256 mismatch (expected {expected}). "
+                             "Run sh tools/get_toolchain.sh and point JIELI_TOOLCHAIN at the pinned toolchain.")
 
 
 def use_docker():
@@ -328,9 +361,8 @@ def main():
         VERSION = m[1] + "." + m[2] + (m[3] or "")
         name = f"dinghy-{a.release}{suffix}.fwsc"
     fm1pkg_make.SDK = a.sdk
-    for rel, sha in SDK_SHA256.items():          # fail early without the SDK
-        if hashlib.sha256(fm1pkg_make.sdk_file(rel)).hexdigest() != sha:
-            print(f"warning: SDK {rel} differs from AC79NN_SDK_V1.2.1; the package will not match the reference")
+    sdk_files = load_pinned_sdk()
+    check_toolchain()
     OUT.mkdir(parents=True, exist_ok=True)
     ota = build_loader()
     img, syms, dis, rt = build_app()
@@ -345,7 +377,8 @@ def main():
         print("  FAIL ", e)
     if errors:
         raise SystemExit("build: checks failed")
-    pkg = fm1pkg_make.ufw(fm1pkg_make.flash_image(img, fm1pkg_make.KEY), ota, PRODUCT)
+    flash = fm1pkg_make.flash_image(img, fm1pkg_make.KEY, sdk_files=sdk_files)
+    pkg = fm1pkg_make.ufw(flash, ota, PRODUCT)
     (OUT / name).write_bytes(pkg)
     print(f"app      {OUT / 'dinghy.bin'}  {len(img)} B")
     print(f"loader   {LDR / 'ota.bin'}  {len(ota)} B")

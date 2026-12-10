@@ -126,13 +126,15 @@ def sdk_file(rel):
     try:
         return path.read_bytes()
     except OSError as e:
-        raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Set AC79_SDK to a JieLi AC79 SDK checkout.")
+        raise SystemExit(f"fm1pkg_make: {path}: {e.strerror}. Run sh tools/get_ac79_sdk.sh "
+                         "or supply the SDK via AC79_SDK or --sdk.")
 
 
-def flash_image(app, key):
-    spl = sdk_file("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
-    cfg_tool = sdk_file("cfg_tool.bin")
-    eq = sdk_file("cfg/eq_cfg_hw.bin")
+def flash_image(app, key, *, sdk_files=None):
+    read_sdk = sdk_file if sdk_files is None else sdk_files.__getitem__
+    spl = read_sdk("uboot.boot")                         # SDK SPL, BANKCB-encoded as in the SDK
+    cfg_tool = read_sdk("cfg_tool.bin")
+    eq = read_sdk("cfg/eq_cfg_hw.bin")
     isd = key_blob(key) + b"[FELUCCA]\r\n"
     f = bytearray(b"\xFF" * FLASH_SIZE)
     # ---- head

@@ -69,10 +69,11 @@ To run the build directly on x86-64 Linux, install Python 3 with Pillow, the Jie
 ```sh
 python3 -m pip install Pillow
 sh tools/get_toolchain.sh
-git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
-  https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git ~/fw-AC79_AIoT_SDK
+sh tools/get_ac79_sdk.sh
 sh build.sh
 ```
+
+See the [build dependency guide](docs/BUILD-DEPENDENCIES.md) for the pinned versions, offline provisioning, and checksum verification.
 
 This produces the same `build/hifm.fwsc` under the inherited Dinghy identity. See the [package identity and release guide](docs/MAKE-IT-YOURS.md) for the remaining fork setup.
 
