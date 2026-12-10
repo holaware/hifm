@@ -30,7 +30,15 @@ sh tests/run_host.sh
 
 The host runner writes WAV and PNG files under `build/host/`. The inherited `.pool` section declaration currently prevents a native macOS host build.
 
-To build the inherited FM-1 package, install Python 3 with Pillow, the JieLi toolchain, and the AC79 SDK. The build runs on x86-64 Linux or in a Linux x86-64 Docker container on macOS.
+From the repository root, run the following with Make and Docker running with support for `linux/amd64` containers.
+
+```sh
+make build
+```
+
+Docker provisions Python, Pillow, the JieLi toolchain, and the AC79 SDK. The build writes `build/dinghy.fwsc` to your checkout.
+
+To run the build directly on x86-64 Linux, install Python 3 with Pillow, the JieLi toolchain, and the AC79 SDK.
 
 ```sh
 python3 -m pip install Pillow
