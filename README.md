@@ -22,6 +22,30 @@ The stock M-VAVE FM-1 is the supported release target. The SMK-37 build is inher
 
 The current application entry point is [firmware/src/dinghy.c](firmware/src/dinghy.c). Use the [Dinghy API](docs/API.md) for platform interfaces and the [chip rules](docs/RULES.md) for the audio and memory limits.
 
+### C Unit Tests
+
+From the repository root, use Make and Docker to run all C unit tests or select one by its filename stem. The container provides the compiler and runs directly from the source checkout without a firmware build.
+
+```sh
+make unit-test
+make unit-test TEST=smk_wheel_test
+```
+
+With GCC or Clang installed, you can run the same tests directly.
+
+```sh
+sh tests/run_unit_tests.sh
+sh tests/run_unit_tests.sh smk_wheel_test
+```
+
+#### Adding a C Unit Test
+
+1. Create `tests/unit/<name>_test.c` or add a case to the existing test for that helper. Write a `main()` that calls the production function with explicit inputs, checks the expected result, and returns nonzero on failure. The pitch-wheel test shows how to feed known inputs into a real helper and report a failing check. [Pitch-wheel example](tests/unit/smk_wheel_test.c)
+2. For a new file, add its stem without `.c` to the `tests` list in [the unit test runner](tests/run_unit_tests.sh). If the test needs additional compiler flags, add a branch for that test in `run_test()`.
+3. Run `make unit-test TEST=<name>_test` or `sh tests/run_unit_tests.sh <name>_test`, substituting the actual stem. Confirm the new check fails for the expected reason, implement the smallest change that fixes it, then rerun the same test. Run the full unit suite once it passes.
+
+### Host Simulation
+
 To run the inherited demo on a Linux host with a C compiler, Python 3, and Pillow:
 
 ```sh
@@ -29,6 +53,8 @@ sh tests/run_host.sh
 ```
 
 The host runner writes WAV and PNG files under `build/host/`. The inherited `.pool` section declaration currently prevents a native macOS host build.
+
+### Build Firmware
 
 From the repository root, run the following with Make and Docker running with support for `linux/amd64` containers.
 

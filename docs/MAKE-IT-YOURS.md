@@ -8,6 +8,8 @@ Dinghy is meant to be copied. This is how a copy becomes your firmware, gets rel
 On GitHub: **Use this template** (or fork). Then build once before changing anything, so you know your setup
 works: `./build.sh` and `tests/run_host.sh` (see the [README](../README.md)).
 
+For changes to individual C functions, follow the [unit test workflow](../README.md#adding-a-c-unit-test).
+
 ## 2. Name it
 
 - `dinghy.c` is yours: rename it if you like (and the one line in `tools/build.py` that compiles it).

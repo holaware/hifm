@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 /* kit_backup.h's protocol (from OberVave's test) against a fake flash: HELLO, READ, ERASE, WRITE, DONE, the region guard, pack7 both ways.
- *   cc -O2 -Wall -Ifirmware/hal -Ifirmware/src -o build/host/backup_test tests/backup_test.c && build/host/backup_test */
+ *   sh tests/run_unit_tests.sh backup_test */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>

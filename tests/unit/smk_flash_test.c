@@ -12,7 +12,7 @@
 #if !BOARD_SMK37
 #error "build with -DBOARD_SMK37=1"
 #endif
-#include "../firmware/src/store.h"
+#include "../../firmware/src/store.h"
 #define LDR_RANGE_OK(off, n) FL_LDR_RANGE_OK(off, n)       /* what loader.c uses on the SMK */
 
 static int bad;

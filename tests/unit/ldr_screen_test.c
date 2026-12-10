@@ -4,7 +4,7 @@
  * window and RAMWR commands into a 240 x 240 frame. UPDATE MODE after boot with the name, the 20 segments and the
  * hub's address, the waiting light running to and fro, WRITING at 50 % (10 segments, "50%"), a second write starting
  * over, UPDATE FAILED; every letter in the loader's font, only the screen's colours, nothing outside the panel.
- * With a DIR, the screens as PPM files.   tests/ldr_screen_test [DIR] */
+ * Pass an output directory to the compiled test to save the screens as PPM files. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -49,8 +49,8 @@ static void fm1_lcd_wait(void)                  /* the DMA's bytes land here, as
 }
 #define fm1_irq_off() ((void)0)
 #define fm1_irq_on() ((void)0)
-#include "../firmware/src/lcd.c"
-#include "../firmware/loader/ldr_screen.c"
+#include "../../firmware/src/lcd.c"
+#include "../../firmware/loader/ldr_screen.c"
 
 static int bad;
 static void check(const char *what, int ok)

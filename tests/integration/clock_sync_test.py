@@ -2,11 +2,11 @@
 # MIDI clock sync on the host (kit_clock.h, from OberVave's test): a master sends START and then 24 clocks a quarter
 # for minutes (at tempos that are not a whole number of 48-frame steps, with a millisecond of jitter as USB / TRS
 # bring), and our beats must stay on the master's quarters: no drift that grows, the offset steady.
-#   python3 tests/clock_sync_test.py          (from the repo root; builds its own host app into build/host)
+#   python3 tests/integration/clock_sync_test.py   (from the repo root; builds its own host app into build/host)
 import random, subprocess, sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/host"
 FS = 44100.0
 START_MS = 1000

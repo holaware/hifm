@@ -4,7 +4,7 @@
 """tools/fm1_install.py against a simulated FM-1 (no hardware, no mido).
 The fake device is the one in web/test_web.mjs: identity on the handshake,
 then "device asks, host answers" reads of the logical image. Run from the repo root:
-  python3 tests/install_test.py [--package build/hifm.fwsc]
+  python3 tests/integration/install_test.py [--package build/hifm.fwsc]
 Pass --package to require the built FM-1 package. Without it, use the default
 package if present. Also checks logical_image/product_of against web/fm1pkg.js
 when Node and the browser parser are available, plus stock SMK-37 Pro packages
@@ -20,7 +20,7 @@ import threading
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PACKAGE = ROOT / "build/hifm.fwsc"
 sys.path.insert(0, str(ROOT / "tools"))
 import fm1_install as I  # noqa: E402

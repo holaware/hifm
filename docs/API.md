@@ -318,7 +318,7 @@ static void app_audio(int32_t *out, uint32_t n) { clock_audio(n); /* then render
 | `clock_bpm10()`, `clk_ext()`, `clk_run`, `clk_tempo`, `clk_ui_beat` | the tempo now x10, a master leads, the transport runs, our own BPM, a beat counter for the PLAY light |
 
 A MIDI clock's tempo is measured in rendered frames, and our beat is held on the master's quarters by a PI loop
-(OberVave 3.5.4): `tests/clock_sync_test.py` plays a master for 5 minutes at odd tempos with jitter, the beats stay
+(OberVave 3.5.4): `tests/integration/clock_sync_test.py` plays a master for 5 minutes at odd tempos with jitter, the beats stay
 within a few ms, no drift. START and CONTINUE start from the top (no song position pointer), STOP stops.
 
 ### kit_midi.h: the channel and the usual controllers
@@ -342,7 +342,7 @@ the app asks. 16 KB of RAM for its queue.
 OberVave's backup protocol over SysEx (`F0 7D t0 t1 cmd ...`, the file's head has it all): HELLO, READ, ERASE, WRITE,
 DONE, only within `store.h`'s regions. `BACKUP_TAG0`/`BACKUP_TAG1` name your firmware (Dinghy `'D' 'Y'`: give your
 fork its own two letters), `BACKUP_STOP()` silences it when a restore begins. Call `backup_poll()` after
-`mirror_poll()`; while it returns 1, do nothing else. `tests/backup_test.c` checks it against a fake flash.
+`mirror_poll()`; while it returns 1, do nothing else. `tests/unit/backup_test.c` checks it against a fake flash.
 
 ### kit_link.h: VIBE LINK (FM-1)
 

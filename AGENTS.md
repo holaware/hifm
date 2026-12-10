@@ -14,6 +14,7 @@ HiFM is a Dinghy-based chord instrument for the stock M-VAVE FM-1. The current a
 
 - **Platform.** Read [the Dinghy API](docs/API.md) before touching panel input, MIDI, display, storage, or audio. Reuse the inherited platform and clock/MIDI helpers where they fit. Keep `platform_poll()` running in the main loop.
 - **Timing.** Follow [the chip rules](docs/RULES.md) for fixed-point audio, interrupt budgets, HAL register access, and flash writes. Check worst-case render time on an FM-1 when changing the audio workload.
+- **Unit tests.** Follow [Adding a C Unit Test](README.md#adding-a-c-unit-test) when adding function-level C coverage. Run the selected test to verify the expected failure and the fix, then run the full unit suite.
 - **Verification.** Exercise application behavior with `sh tests/run_host.sh [script]` on Linux. Use `tests/scripts/` and `tests/host.c` for panel and MIDI scenarios. The native macOS runner currently fails on the inherited `.pool` section declaration. Build the FM-1 package before running `sh tests/run_tests.sh`. Build SMK-37 packages first when checking all targets, since they share build intermediates.
 - **Release.** Read [the package identity guide](docs/MAKE-IT-YOURS.md) before changing packaging, storage identity, or release automation. Version tags trigger [the inherited release workflow](.github/workflows/release.yml). HiFM's package identity and dotted beta suffix support are first-beta work.
 

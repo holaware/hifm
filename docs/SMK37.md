@@ -56,4 +56,4 @@ cleared once and the tag written; it is never read.
 
 **What is never touched.** The head (0x0..0x3FFF), BT pairing and the key / pad calibration (0xC0000..0xC1FFF), the
 stock resources (0xF4000..0xFDFFF) and key_mac (0xFF000..). The app's allow-list keeps them out, and the RAM flash
-driver refuses them on its own as well (`FL_GUARD`, hal/fm1_flash_map.h; tests/smk_flash_test.c checks every sector).
+driver refuses them on its own as well (`FL_GUARD`, hal/fm1_flash_map.h; tests/unit/smk_flash_test.c checks every sector).

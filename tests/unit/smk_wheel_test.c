@@ -5,7 +5,7 @@
  * the dragged dead band and a bend of several semitones stayed on, on whichever synth track was selected:
  * switching tracks took it off one track and put it on the next ("track 1 transposes when I change track"). */
 #include <stdio.h>
-#include "../firmware/src/smk_wheel.h"
+#include "../../firmware/src/smk_wheel.h"
 static int fails;
 static void check(int ok, const char *what) { printf("smk_wheel: %-66s %s\n", what, ok ? "ok" : "FAIL"); fails += !ok; }
 

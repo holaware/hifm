@@ -65,7 +65,7 @@ HiChord's manual documents six discrete synchronized audio layers of about 20 se
 
 ## What to Validate on an FM-1
 
-The basic playback and MIDI host scripts and five clock cases passed in a disposable copy after adapting the `.pool` section spelling for the macOS host build. The unchanged checkout hit a macOS compile error at that section definition. No FM-1 was connected for these checks. [Host harness](../tests/run_host.sh), [Clock test](../tests/clock_sync_test.py), [Section definition](../firmware/src/gfx.c).
+The basic playback and MIDI host scripts and five clock cases passed in a disposable copy after adapting the `.pool` section spelling for the macOS host build. The unchanged checkout hit a macOS compile error at that section definition. No FM-1 was connected for these checks. [Host harness](../tests/run_host.sh), [Clock test](../tests/integration/clock_sync_test.py), [Section definition](../firmware/src/gfx.c).
 
 1. **Playability.** Try seven degree keys with one-handed, momentary modifiers. Check press/release order, simultaneous keys, common-tone changes, slash chords and the longest extended voicing with bass. Compare dedicated buttons and encoders for mode, timbre and transport. [FM-1 panel](API.md#keys-buttons-encoders), [HiChord joystick](https://updater.hichord.shop/manual/#joystick).
 2. **Timing and voices.** Use Dinghy's host harness for chord/event behavior, then time worst-case audio blocks on the unit. Dinghy allows 256 frames at 44.1 kHz (about 5.8 ms). The repo aims for under 2.9 ms, leaving margin for preemption. Use fixed-point code, avoid 64-bit division, and verify under active USB, MIDI and screen traffic. [Host harness](../tests/run_host.sh), [Chip and audio rules](RULES.md#the-audio-interrupt).
