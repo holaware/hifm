@@ -4,10 +4,12 @@
 """tools/fm1_install.py against a simulated FM-1 (no hardware, no mido).
 The fake device is the one in web/test_web.mjs: identity on the handshake,
 then "device asks, host answers" reads of the logical image. Run from the repo root:
-  python3 tests/install_test.py
-Also checks logical_image/product_of against web/fm1pkg.js (needs node, web/ and
-build/dinghy.fwsc, skipped otherwise: Dinghy has no web installer of its own; from genkigenki/sloop-fm1 smk37), the SMK-37 Pro identities, and the 20 / 36 block
-deinterleave against the stock SMK-37 Pro packages (a directory named by SMK_STOCK_DIR, skipped when unset)."""
+  python3 tests/install_test.py [--package build/hifm.fwsc]
+Pass --package to require the built FM-1 package. Without it, use the default
+package if present. Also checks logical_image/product_of against web/fm1pkg.js
+when Node and the browser parser are available, plus stock SMK-37 Pro packages
+when SMK_STOCK_DIR is set."""
+import argparse
 import io
 import queue
 import shutil
@@ -19,6 +21,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PACKAGE = ROOT / "build/hifm.fwsc"
 sys.path.insert(0, str(ROOT / "tools"))
 import fm1_install as I  # noqa: E402
 
@@ -167,9 +170,6 @@ def package(product="FM-1_900", marker=True, size=0x2000, damage=False, blocks=2
         raw += img[i * I.KEEP:(i + 1) * I.KEEP] + bytes([m])
     raw += img[blocks * I.KEEP:]
     return bytes(raw)
-
-
-TMP = Path(tempfile.mkdtemp(prefix="dinghy-install-"))
 
 
 def pkgfile(name, raw):
@@ -363,37 +363,57 @@ def smk():
             image, n = I.deinterleave(raw)
             ok(not I.package_damage(image) and I.product_of(raw) == "SMK-37 Pro_" + old.stem[-3:],
                f"stock {old.name}: {n} blocks, identity {I.product_of(raw)}, CRCs ok")
-    clean = ROOT / "build/dinghy.fwsc"
-    if clean.exists():
-        raw = clean.read_bytes()
-        image, n = I.deinterleave(raw)
-        ok(n == 20 and image == I.logical_image(raw) and not I.package_damage(image) and I.product_of(raw).startswith("FM-1_"),
-           f"FM-1 package {clean.name} still parses: 20 blocks, {I.product_of(raw)}")
 
 
-def against_js():
-    clean = ROOT / "build/dinghy.fwsc"
-    for f in [clean, *sorted((ROOT / "build").glob("dinghy*-smk37*.fwsc"))]:   # (every package built)
-        if f.exists():
+def installs_built_package(path):
+    if not path.is_file():
+        ok(False, f"FM-1 package {path} is missing (run make build first)")
+        return
+    raw = path.read_bytes()
+    image, blocks = I.deinterleave(raw)
+    product = I.product_of(raw)
+    ok(blocks == 20 and image == I.logical_image(raw) and product.startswith("FM-1_"),
+       f"FM-1 package {path.name}: 20 blocks, {product}")
+
+    dev = FakeFM1(image, after_write=product, loader=(f"ota-{product}", "Felucca Update"))
+    rc, out, err = cli([str(path), "--yes"], dev)
+    ok(rc == 0 and dev.bad == 0 and dev.upgrades == 2 and dev.served == 11
+       and f"done: the FM-1 runs {product}" in out,
+       f"install: {path.name} on a simulated FM-1 ({dev.served} reads)")
+    if err:
+        print(err, end="", file=sys.stderr)
+
+
+def against_js(package_path):
+    for f in [package_path, *sorted((ROOT / "build").glob("dinghy*-smk37*.fwsc"))]:   # (every package built)
+        if f.is_file():
             ok(I.LOADER_MARK in f.read_bytes(), f"{f.name} carries the Felucca loader marker")
-    if not shutil.which("node") or not clean.exists() or not (ROOT / "web/fm1pkg.js").exists():
-        print("logical image vs fm1pkg.js: skipped (needs node, web/fm1pkg.js and build/dinghy.fwsc; Dinghy has no web/)")
+    if not shutil.which("node") or not package_path.is_file() or not (ROOT / "web/fm1pkg.js").exists():
+        print("logical image vs fm1pkg.js: skipped (needs node, web/fm1pkg.js and an FM-1 package)")
         return
     js = ("import { logicalImage, productOf } from %r; import { readFileSync } from 'node:fs';"
           "const p = readFileSync(process.argv[1]); process.stderr.write(productOf(p));"
           "process.stdout.write(logicalImage(p));") % str(ROOT / "web/fm1pkg.js")
-    r = subprocess.run(["node", "--input-type=module", "-e", js, str(clean)], capture_output=True, check=True)
-    raw = clean.read_bytes()
+    r = subprocess.run(["node", "--input-type=module", "-e", js, str(package_path)], capture_output=True, check=True)
+    raw = package_path.read_bytes()
     ok(I.logical_image(raw) == r.stdout and I.product_of(raw) == r.stderr.decode(),
-       f"logical_image / product_of == fm1pkg.js ({clean.name}, {I.product_of(raw)})")
-    ok(I.LOADER_MARK in raw, f"{clean.name} carries the Felucca loader marker")
+       f"logical_image / product_of == fm1pkg.js ({package_path.name}, {I.product_of(raw)})")
+    ok(I.LOADER_MARK in raw, f"{package_path.name} carries the Felucca loader marker")
 
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--package", type=Path, help="require and test this built FM-1 package")
+args = parser.parse_args()
+built_package = args.package or DEFAULT_PACKAGE
+TMP = Path(tempfile.mkdtemp(prefix="dinghy-install-"))
 
 wire()
 installs()
 errors()
 smk()
-against_js()
+if args.package is not None or built_package.is_file():
+    installs_built_package(built_package)
+against_js(built_package)
 shutil.rmtree(TMP, ignore_errors=True)
 # the SMK-37 Pro, Elite and MKE-P37 are one keyboard: packages install across them, never across FM-1 / SMK
 ok(I.same_keyboard("SMK-37 Elite_016", "SMK-37 Pro_900") and I.same_keyboard("ota-MKE-P37_900", "SMK-37 Elite_900")

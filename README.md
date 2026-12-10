@@ -36,7 +36,7 @@ From the repository root, run the following with Make and Docker running with su
 make build
 ```
 
-Docker provisions Python, Pillow, the JieLi toolchain, and the AC79 SDK. The build writes `build/dinghy.fwsc` to your checkout.
+Docker provisions Python, Pillow, the JieLi toolchain, and the AC79 SDK. The build writes `build/hifm.fwsc` to your checkout.
 
 To run the build directly on x86-64 Linux, install Python 3 with Pillow, the JieLi toolchain, and the AC79 SDK.
 
@@ -48,7 +48,7 @@ git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
 sh build.sh
 ```
 
-This produces `build/dinghy.fwsc` under the inherited Dinghy identity. See the [package identity and release guide](docs/MAKE-IT-YOURS.md) for the remaining fork setup.
+This produces the same `build/hifm.fwsc` under the inherited Dinghy identity. See the [package identity and release guide](docs/MAKE-IT-YOURS.md) for the remaining fork setup.
 
 ## License
 

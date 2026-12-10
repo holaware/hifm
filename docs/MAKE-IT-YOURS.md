@@ -17,8 +17,8 @@ works: `./build.sh` and `tests/run_host.sh` (see the [README](../README.md)).
   #define APP_NAME "MYSYNTH"        /* the rescue and the crash screen say this */
   ```
 
-- The package file names (`dinghy.fwsc`) are in `tools/build.py` and `.github/workflows/release.yml`: search for
-  `dinghy`.
+- `tools/build.py` names the default FM-1 package `hifm.fwsc`. It also defines the versioned and SMK-37
+  package names. `.github/workflows/release.yml` uses these names when collecting packages.
 - The update loader's screen (FM-1) shows `SCREEN_NAME` in `SCREEN_COLOUR` (RGB565), both in `tools/build.py`.
 - Your data: a `STORE_MAGIC` of your own in `firmware/src/store.h`, so your firmware never reads another Dinghy fork's
   settings as its own; for the SMK-37 also `DATA_FAMILY` in `tools/build.py` (the store's owner tag, 1..7 of A-Z 0-9).
