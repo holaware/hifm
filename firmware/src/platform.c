@@ -44,6 +44,8 @@ enum { ENC_SELECT = 0, ENC_ALGORITHM = 1, ENC_KNOB1 = 2, ENC_KNOB2 = 3, ENC_KNOB
 #define KEY_LED(k) (14u + (k))
 #endif
 
+#include "app_name.h"
+
 #ifdef DINGHY_HOST
 #include "../../tests/host.c"                  /* on a computer: a fake FM-1 (tests/host.c) */
 #else
@@ -77,9 +79,6 @@ static void fm1_led_key_glow(uint32_t id, int on)   /* as fm1_led_key, the dim l
 #endif
 #include "bootguard.h"
 
-#ifndef APP_NAME
-#define APP_NAME "DINGHY"
-#endif
 #ifndef FELUCCA_ID
 #if BOARD_SMK37
 #define FELUCCA_ID SMK_MODEL "_990"             /* SMK-37 Pro_99N (Elite, MKE-P37: SMK_MODEL), tools/build.py */
@@ -182,7 +181,7 @@ static void ota_show(uint32_t step, int32_t code)
 #endif
     if (recovery_active) return;
     lcd_fill(0, 0, 240, 240, C_BLACK);
-    draw_text_box(0, 92, 240, &FONT_S, "UPDATE", C_WHITE, 1);
+    draw_text_box(0, 92, 240, &FONT_S, APP_NAME " UPDATE", C_WHITE, 1);
     if (step < 9u)
         draw_text_box(0, 124, 240, &FONT_S, STEP[step < 6u ? step : 0], C_WHITE, 1);
     else
@@ -406,7 +405,7 @@ static void platform_poll(void)
     if (usb.uboot_req) {
         fm1_audio_stop();
         lcd_fill(0, 0, 240, 240, C_BLACK);
-        draw_text_box(0, 110, 240, &FONT_S, "UBOOT (USB)", C_WHITE, 1);
+        draw_text_box(0, 110, 240, &FONT_S, APP_NAME " UBOOT (USB)", C_WHITE, 1);
         usb_detach();
         fm1_delay_ms(30);
         bootguard.pending = 0;

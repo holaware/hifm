@@ -42,9 +42,9 @@ static void app_main(void)
 }
 ```
 
-Names the platform defines that you can change from the build: `APP_NAME` (the rescue and crash screens,
-default `"DINGHY"`), `APP_VER` (set by `./build.sh --release`), `FELUCCA_ID` (the package identity; see
-[MAKE-IT-YOURS.md](MAKE-IT-YOURS.md)).
+The firmware screens take their default name from `APP_NAME` in `firmware/src/app_name.h` (“HiFM”).
+An `APP_NAME` override in `DINGHY_DEFS` applies to the application build, including its rescue and crash screens.
+`./build.sh --release` sets `APP_VER`. See [MAKE-IT-YOURS.md](MAKE-IT-YOURS.md) for the `FELUCCA_ID` package identity.
 
 ## Time
 
@@ -249,8 +249,7 @@ The app is built with `-Os`. Leave it so: with `-O2` (the unity build puts usb.c
 on the device and the hub dropped the port (OberVave, 2026-10-13; which line -O2 breaks is not known).
 
 In tools/build.py, for your fork: `PRODUCT` (the identity), `DATA_FAMILY` (the SMK-37 store's owner tag),
-`SCREEN_NAME` and `SCREEN_COLOUR` (the update loader's screen on the FM-1: your name in your colour, while an
-install runs or after one was cut off).
+`SCREEN_NAME` (an optional FM-1 loader title override) and `SCREEN_COLOUR` (its RGB565 colour).
 
 ## The SMK-37
 

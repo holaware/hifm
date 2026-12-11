@@ -210,7 +210,7 @@ static char *put_bpm(char *p, uint32_t bpm10)
 static void draw_head(void)
 {
     lcd_fill(0, 0, 240, 240, C_BLACK);
-    draw_text_box(0, 18, 240, &FONT_L, APP_NAME, C_ACC, 1);
+    draw_text_box(0, 26, 240, &FONT_S, APP_NAME, C_ACC, 1);
     draw_text_box(0, 52, 240, &FONT_S, "a sine to build on  v" APP_VER, C_OFF, 1);
 }
 

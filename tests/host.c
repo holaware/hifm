@@ -22,9 +22,6 @@
 #include <linux/perf_event.h>
 #endif
 
-#ifndef APP_NAME
-#define APP_NAME "DINGHY"
-#endif
 #ifndef APP_VER
 #define APP_VER "0.0"
 #endif

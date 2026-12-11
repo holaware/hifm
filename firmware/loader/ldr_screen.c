@@ -10,8 +10,9 @@
  * Drawn with the loader's own letters (the app area may be half written: never read), before USB starts (USB is
  * polled: the panel's ~0.3 s init would leave the host's enumeration unanswered). FM-1 only (the SMK-37's stays dark).
  * LDR_NAME / LDR_COLOUR: the firmware's name (at most 9 letters at size 4, more get smaller) and colour (RGB565). */
+#include "../src/app_name.h"
 #ifndef LDR_NAME
-#define LDR_NAME "DINGHY"                  /* (tools/build.py: LOADER_NAME) */
+#define LDR_NAME APP_NAME
 #endif
 #ifndef LDR_COLOUR
 #define LDR_COLOUR 0xB47Fu               /* Dinghy's lilac, #B48CFF (tools/build.py: LOADER_COLOUR) */

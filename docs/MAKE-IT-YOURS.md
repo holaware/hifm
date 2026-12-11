@@ -13,15 +13,10 @@ For changes to individual C functions, follow the [unit test workflow](../README
 ## 2. Name it
 
 - `dinghy.c` is yours: rename it if you like (and the one line in `tools/build.py` that compiles it).
-- At its top, before `#include "platform.c"`:
-
-  ```c
-  #define APP_NAME "MYSYNTH"        /* the rescue and the crash screen say this */
-  ```
-
+- Set `APP_NAME` in `firmware/src/app_name.h`. The application, updater, rescue and crash screens share this name.
 - `tools/build.py` names the default FM-1 package `hifm.fwsc`. It also defines the versioned and SMK-37
   package names. `.github/workflows/release.yml` uses these names when collecting packages.
-- The update loader's screen (FM-1) shows `SCREEN_NAME` in `SCREEN_COLOUR` (RGB565), both in `tools/build.py`.
+- For a separate FM-1 loader title, set `SCREEN_NAME` in `tools/build.py`. Set its RGB565 colour with `SCREEN_COLOUR`.
 - Your data: a `STORE_MAGIC` of your own in `firmware/src/store.h`, so your firmware never reads another Dinghy fork's
   settings as its own; for the SMK-37 also `DATA_FAMILY` in `tools/build.py` (the store's owner tag, 1..7 of A-Z 0-9).
 - Make your own logo; `assets/logo.svg` is Dinghy's.
